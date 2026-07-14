@@ -2,9 +2,15 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 /**
- * Especially important if using Fluid compute: Don't put this client in a
- * global variable. Always create a new client within each function when using
- * it.
+ * Cliente Supabase para SERVER COMPONENTS (leitura em RSC).
+ *
+ * Em Server Components os cookies sao somente leitura; por isso o `setAll`
+ * abaixo ignora erros de escrita (a renovacao de sessao acontece no middleware).
+ * Para escrever cookies (login/logout), use os clientes de Server Action
+ * (`server-action.ts`) ou Route Handler (`route-handler.ts`).
+ *
+ * Importante (Fluid compute): nunca guarde este client em variavel global.
+ * Crie um novo a cada uso.
  */
 export async function createClient() {
   const cookieStore = await cookies();

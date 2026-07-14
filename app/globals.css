@@ -4,6 +4,11 @@
 
 @layer base {
   :root {
+    /* Tokens de status (HSL). Configuraveis por tema; sem identidade fixa. */
+    --status-available: 152 55% 30%;
+    --status-reserved: 32 85% 36%;
+    --status-acquired: 220 9% 40%;
+
     --background: 0 0% 100%;
     --foreground: 0 0% 3.9%;
     --card: 0 0% 100%;
@@ -31,6 +36,10 @@
     --radius: 0.5rem;
   }
   .dark {
+    --status-available: 152 50% 62%;
+    --status-reserved: 36 90% 62%;
+    --status-acquired: 220 10% 72%;
+
     --background: 0 0% 3.9%;
     --foreground: 0 0% 98%;
     --card: 0 0% 3.9%;
@@ -64,5 +73,26 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@layer components {
+  /* Estilos de status derivados dos tokens (fundo suave + texto de contraste). */
+  .status-available {
+    color: hsl(var(--status-available));
+    background-color: hsl(var(--status-available) / 0.14);
+  }
+  .status-reserved {
+    color: hsl(var(--status-reserved));
+    background-color: hsl(var(--status-reserved) / 0.16);
+  }
+  .status-acquired {
+    color: hsl(var(--status-acquired));
+    background-color: hsl(var(--status-acquired) / 0.16);
+  }
+  /* Destaque forte para "ADQUIRIDO". */
+  .status-acquired-strong {
+    color: hsl(var(--background));
+    background-color: hsl(var(--status-acquired));
   }
 }

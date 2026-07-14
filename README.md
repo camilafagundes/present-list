@@ -1,109 +1,142 @@
-<a href="https://demo-nextjs-with-supabase.vercel.app/">
-  <img alt="Next.js and Supabase Starter Kit - the fastest way to build apps with Next.js and Supabase" src="https://demo-nextjs-with-supabase.vercel.app/opengraph-image.png">
-  <h1 align="center">Next.js and Supabase Starter Kit</h1>
-</a>
+# Lista de Presentes Online
 
-<p align="center">
- The fastest way to build apps with Next.js and Supabase
-</p>
+Aplicação web para criar e compartilhar listas de presentes (casamento, aniversário, eventos). Visitantes navegam pelo catálogo, reservam um presente temporariamente, são encaminhados à loja externa e confirmam a compra por token. Administradores gerenciam presentes, categorias, reservas e configurações.
 
-<p align="center">
-  <a href="#features"><strong>Features</strong></a> ·
-  <a href="#demo"><strong>Demo</strong></a> ·
-  <a href="#deploy-to-vercel"><strong>Deploy to Vercel</strong></a> ·
-  <a href="#clone-and-run-locally"><strong>Clone and run locally</strong></a> ·
-  <a href="#feedback-and-issues"><strong>Feedback and issues</strong></a>
-  <a href="#more-supabase-examples"><strong>More Examples</strong></a>
-</p>
-<br/>
+## Funcionalidades
 
-## Features
+### Público
+- Catálogo com busca, filtros (categoria, status) e ordenação
+- Cartões com imagem, status (disponível / reservado / adquirido), preço opcional
+- Reserva temporária com modal, validação Zod e proteção contra duplo clique
+- Redirecionamento seguro à loja (`https` + `rel="noreferrer"`)
+- Confirmação e cancelamento por token em `/confirmar/[token]`
 
-- Works across the entire [Next.js](https://nextjs.org) stack
-  - App Router
-  - Pages Router
-  - Proxy
-  - Client
-  - Server
-  - It just works!
-- supabase-ssr. A package to configure Supabase Auth to use cookies
-- Password-based authentication block installed via the [Supabase UI Library](https://supabase.com/ui/docs/nextjs/password-based-auth)
-- Styling with [Tailwind CSS](https://tailwindcss.com)
-- Components with [shadcn/ui](https://ui.shadcn.com/)
-- Optional deployment with [Supabase Vercel Integration and Vercel deploy](#deploy-your-own)
-  - Environment variables automatically assigned to Vercel project
+### Administrativo
+- Login e-mail/senha (sem cadastro público)
+- Dashboard com indicadores
+- CRUD de presentes (inclui upload de imagens, duplicar, arquivar, ordenar)
+- CRUD de categorias
+- Gestão de reservas (confirmar, cancelar, liberar)
+- Configurações do site (título, prazo de reserva, preços, privacidade)
 
-## Demo
+## Stack
 
-You can view a fully working demo at [demo-nextjs-with-supabase.vercel.app](https://demo-nextjs-with-supabase.vercel.app/).
+- **Next.js 16** (App Router) + **TypeScript** + **Tailwind CSS**
+- **Supabase** (Auth, PostgreSQL, Storage, RLS)
+- **Zod** + **React Hook Form**
+- **Vitest** + **Testing Library** + **Playwright**
 
-## Deploy to Vercel
+## Pré-requisitos
 
-Vercel deployment will guide you through creating a Supabase account and project.
+- Node.js 20+
+- [Supabase CLI](https://supabase.com/docs/guides/cli) (desenvolvimento local)
+- Docker Desktop (para Supabase local)
 
-After installation of the Supabase integration, all relevant environment variables will be assigned to the project so the deployment is fully functioning.
+## Instalação
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&project-name=nextjs-with-supabase&repository-name=nextjs-with-supabase&demo-title=nextjs-with-supabase&demo-description=This+starter+configures+Supabase+Auth+to+use+cookies%2C+making+the+user%27s+session+available+throughout+the+entire+Next.js+app+-+Client+Components%2C+Server+Components%2C+Route+Handlers%2C+Server+Actions+and+Middleware.&demo-url=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2F&external-id=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&demo-image=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2Fopengraph-image.png)
+```bash
+git clone <repo-url>
+cd present-list
+npm install
+cp .env.example .env.local
+# Preencha .env.local (ver abaixo)
+```
 
-The above will also clone the Starter kit to your GitHub, you can clone that locally and develop locally.
+## Variáveis de ambiente
 
-If you wish to just develop locally and not deploy to Vercel, [follow the steps below](#clone-and-run-locally).
+Copie `.env.example` para `.env.local`:
 
-## Clone and run locally
+```env
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
 
-1. You'll first need a Supabase project which can be made [via the Supabase dashboard](https://database.new)
+> **Importante:** este projeto **não usa `service_role` / secret key**. Autorização via RLS + funções `SECURITY DEFINER` + sessão autenticada. Ver `docs/ARCHITECTURE.md`.
 
-2. Create a Next.js app using the Supabase Starter template npx command
+Para testes de integração com Postgres direto (opcional):
 
-   ```bash
-   npx create-next-app --example with-supabase with-supabase-app
-   ```
+```env
+SUPABASE_DB_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres
+```
 
-   ```bash
-   yarn create next-app --example with-supabase with-supabase-app
-   ```
+## Supabase local
 
-   ```bash
-   pnpm create next-app --example with-supabase with-supabase-app
-   ```
+```bash
+npx supabase start
+npx supabase db reset   # aplica migrations + seed
+npx supabase status     # URL e chaves
+```
 
-3. Use `cd` to change into the app's directory
+Copie `API URL` e `anon`/`publishable` key para `.env.local`.
 
-   ```bash
-   cd with-supabase-app
-   ```
+## Migrations e seed
 
-4. Rename `.env.example` to `.env.local` and update the following:
+Migrations versionadas em `supabase/migrations/`. Seed em `supabase/seed.sql` (categorias, presentes, configurações — **sem admin fictício**).
 
-  ```env
-  NEXT_PUBLIC_SUPABASE_URL=[INSERT SUPABASE PROJECT URL]
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=[INSERT SUPABASE PROJECT API PUBLISHABLE OR ANON KEY]
-  ```
-  > [!NOTE]
-  > This example uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, which refers to Supabase's new **publishable** key format.
-  > Both legacy **anon** keys and new **publishable** keys can be used with this variable name during the transition period. Supabase's dashboard may show `NEXT_PUBLIC_SUPABASE_ANON_KEY`; its value can be used in this example.
-  > See the [full announcement](https://github.com/orgs/supabase/discussions/29260) for more information.
+```bash
+npx supabase db reset
+```
 
-  Both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` can be found in [your Supabase project's API settings](https://supabase.com/dashboard/project/_?showConnect=true)
+## Criar o primeiro administrador
 
-5. You can now run the Next.js local development server:
+1. Supabase → **Authentication → Users → Add user** (e-mail + senha)
+2. Promova o profile (SQL Editor):
 
-   ```bash
-   npm run dev
-   ```
+```sql
+update public.profiles
+set role = 'admin', is_active = true
+where id = '<UUID_DO_USUARIO>';
+```
 
-   The starter kit should now be running on [localhost:3000](http://localhost:3000/).
+Detalhes em [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
-6. This template comes with the default shadcn/ui style initialized. If you instead want other ui.shadcn styles, delete `components.json` and [re-install shadcn/ui](https://ui.shadcn.com/docs/installation/next)
+## Executar
 
-> Check out [the docs for Local Development](https://supabase.com/docs/guides/getting-started/local-development) to also run Supabase locally.
+```bash
+npm run dev      # http://localhost:3000
+npm run build && npm start
+```
 
-## Feedback and issues
+## Testes
 
-Please file feedback and issues over on the [Supabase GitHub org](https://github.com/supabase/supabase/issues/new/choose).
+```bash
+npm test              # Vitest (unitários + componentes)
+npm run test:watch    # modo interativo
+npm run test:e2e      # Playwright (sobe dev server automaticamente)
+```
 
-## More Supabase examples
+Testes de banco/concorrência exigem Supabase local (`npx supabase start` + `db reset`). Ver [`docs/TESTING.md`](docs/TESTING.md).
 
-- [Next.js Subscription Payments Starter](https://github.com/vercel/nextjs-subscription-payments)
-- [Cookie-based Auth and the Next.js 13 App Router (free course)](https://youtube.com/playlist?list=PL5S4mPUpp4OtMhpnp93EFSo42iQ40XjbF)
-- [Supabase Auth and the Next.js App Router](https://github.com/supabase/supabase/tree/master/examples/auth/nextjs)
+## Build e qualidade
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+```
+
+## Deploy
+
+Deploy recomendado na **Vercel** com projeto Supabase em produção. Passo a passo completo em [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+
+## Limitações conhecidas (MVP)
+
+- **Expiração lazy:** reservas expiradas são liberadas dentro de `reserve_gift` (sem cron). Para produção em escala, agendar `release_expired_reservations()` — ver `docs/DEPLOYMENT.md`.
+- **Múltiplas reservas por visitante:** nada impede um visitante de reservar vários presentes; freio = expiração + ação manual do admin.
+- **Sem Realtime:** atualizações via `revalidatePath` após mutações.
+- **Sem recuperação de senha por UI:** admin reseta pelo painel Supabase.
+
+## Documentação
+
+| Documento | Conteúdo |
+| --- | --- |
+| [`AGENTS.md`](AGENTS.md) | Guia operacional para agentes/contribuidores |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Decisões técnicas (ADRs) |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Deploy e pós-deploy |
+| [`docs/TESTING.md`](docs/TESTING.md) | Estratégia de testes |
+| [`docs/FINAL_ACCEPTANCE.md`](docs/FINAL_ACCEPTANCE.md) | Aceite final do MVP |
+
+## Licença
+
+Projeto privado — consulte o proprietário do repositório.

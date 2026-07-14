@@ -1,0 +1,40 @@
+---
+description: Regras persistentes do projeto Lista de Presentes Online
+alwaysApply: true
+---
+
+# Regras — Lista de Presentes Online
+
+## TypeScript e código
+
+- Usar **TypeScript estrito**. Não usar `any` sem justificativa **documentada**
+  em comentário no ponto de uso e, quando relevante, em `docs/ARCHITECTURE.md`.
+- Manter **componentes pequenos** e focados; extrair lógica reutilizável.
+- **Ler os arquivos relacionados antes de alterá-los** para entender o contexto.
+- Não substituir implementações reais por **mocks permanentes**; mocks só em
+  testes.
+
+## Segurança e banco de dados
+
+- **Nunca expor segredos** (no código, logs ou histórico do git).
+- **Nunca usar `service_role` / secret key** — em lugar nenhum (navegador ou
+  servidor). Autorização vem de **RLS + funções `SECURITY DEFINER` + sessão
+  autenticada**.
+- **Proteger alterações administrativas no banco**: mudanças de schema, políticas
+  RLS e funções privilegiadas devem ser explícitas, revisadas e versionadas.
+- Usar **funções transacionais** para reservas de presentes (atomicidade e
+  verificação de disponibilidade dentro da transação).
+
+## Variáveis de ambiente
+
+- Padronizar em `NEXT_PUBLIC_SUPABASE_URL`,
+  `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e `NEXT_PUBLIC_SITE_URL`.
+- **Não** introduzir nomes conflitantes (ex.: `ANON_KEY` junto de
+  `PUBLISHABLE_KEY`), nem adicionar `service_role` / secret key.
+
+## Processo
+
+- Rodar **`lint`, `typecheck` e `build`** após alterações estruturais e
+  **corrigir todos os erros antes de concluir**.
+- **Não avançar de etapa automaticamente**: concluir a etapa atual e reportar.
+- **Registrar decisões** de arquitetura em `docs/ARCHITECTURE.md`.
